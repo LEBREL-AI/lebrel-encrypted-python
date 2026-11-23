@@ -2,6 +2,15 @@
 
 All notable changes to `lebrel-encrypted`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.5.6 — 2026-11-23
+
+- Pinned to router 1.4.1 as well: compose hash `e394ed2dfdf2337e960c2c34e87028950084140335d8ca5794dc638ce7097612`
+  (the attested endpoint `attested.lebrel.ai`, rolled out from 23 November 2026, one instance at a time). Router 1.4.1
+  runs as two instances, one that serves and one that stands by, each with its own certificate for the name, and
+  gives a very long request up to five minutes to start answering on the routes through Alibaba Cloud Model Studio.
+  Releases 0.5.5 and older refuse routed models once 1.4.1 serves: upgrade with `pip install -U lebrel-encrypted`.
+  The 1.4.0, 1.3.9, 1.3.8 and 1.3.7 composes stay accepted. Nothing else changed.
+
 ## 0.5.5 — 2026-11-16
 
 - Pinned to router 1.4.0 and 1.3.9: compose hashes `a3adaa9e2bb1c45bb3f4eea3a6fa1945265b50646552833db5fbc3ab30a5d69d`
