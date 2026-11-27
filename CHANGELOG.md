@@ -2,6 +2,14 @@
 
 All notable changes to `lebrel-encrypted`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.5.10 — 2026-11-27
+
+- Pinned to router 1.4.6 as well: compose hash `2b0da2cf14f9c85e2dc3f2890c0e883fa1b4f54de9af96e6f2a4e66af9e53cd9`
+  (the attested endpoint `attested.lebrel.ai`, rolled out on 27 November 2026, one instance at a time). Router 1.4.6
+  takes requests for images at the attested endpoint and encrypts them to the runtime that draws them.
+  Releases 0.5.9 and older refuse routed models once 1.4.6 serves: upgrade with `pip install -U lebrel-encrypted`.
+  The composes of 1.4.5 down to 1.3.7 stay accepted. Nothing else changed.
+
 ## 0.5.9 — 2026-11-27
 
 - Pinned to router 1.4.5 as well: compose hash `caf66b28767d9752de3c7eb2f0b37838d2d74e862f1a81bcffc65a49c0eda3be`
