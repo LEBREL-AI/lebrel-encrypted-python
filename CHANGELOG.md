@@ -2,6 +2,14 @@
 
 All notable changes to `lebrel-encrypted`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.5.8 — 2026-11-27
+
+- Pinned to router 1.4.4 as well: compose hash `66d8089dad6c287c02c493e29b454c8323a815550392a6ac03a56610f7682c44`
+  (the attested endpoint `attested.lebrel.ai`, rolled out on 27 November 2026, one instance at a time). Router 1.4.4
+  charges usage past a request's envelope as the host counted it, up to the amount held for the request.
+  Releases 0.5.7 and older refuse routed models once 1.4.4 serves: upgrade with `pip install -U lebrel-encrypted`.
+  The composes of 1.4.3 down to 1.3.7 stay accepted. Nothing else changed.
+
 ## 0.5.7 — 2026-11-27
 
 - Pinned to router 1.4.3 and 1.4.2 as well: compose hashes `199f416483325b5ee1b504edbe91b18d08caf8e4c1565f5009dee30e8b4e45ec`
