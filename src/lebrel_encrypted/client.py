@@ -27,6 +27,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from . import attestation as _attestation
+from . import node_attestation as _node_attestation
 from . import proof
 from ._vendor.ehbp.errors import EHBPError
 from ._vendor.ehbp.identity import EncryptedRequest, ServerIdentity
@@ -400,6 +401,14 @@ class _Chat:
         self.completions = _Completions(client)
 
 
+# A verified attestation of the node is kept this long per key before the machine is asked again.
+ATTESTATION_REUSE_SECONDS = 300
+
+
+class _KeyMoved(Exception):
+    """The attestation at hand is for another key than the key document's: one of the two is a moment old."""
+
+
 class Lebrel:
     """Synchronous encrypted API client; no automatic inference retries.
 
@@ -407,7 +416,7 @@ class Lebrel:
     testing or managed key rotation. Do not fetch it from the same metadata URL.
     """
 
-    def __init__(self, api_key: Optional[str] = None, *, base_url: str = "https://api.lebrel.ai", timeout: float = 900.0, signing_public_key: str = PRODUCTION_SIGNING_KEY, allow_unverified_chain: bool = False, allowed_compose_hashes: Optional[Iterable[str]] = _attestation.PINNED_COMPOSE_HASHES, _transport: Optional[httpx.BaseTransport] = None, _clock: Callable[[], float] = time.time, _verify_attestation: Optional[Callable[..., Any]] = None, _sleep: Callable[[float], None] = time.sleep) -> None:
+    def __init__(self, api_key: Optional[str] = None, *, base_url: str = "https://api.lebrel.ai", timeout: float = 900.0, signing_public_key: str = PRODUCTION_SIGNING_KEY, allow_unverified_chain: bool = False, attest_node: Optional[bool] = None, allowed_node_releases: Optional[Iterable[str]] = _node_attestation.PINNED_NODE_RELEASES, allowed_compose_hashes: Optional[Iterable[str]] = _attestation.PINNED_COMPOSE_HASHES, _transport: Optional[httpx.BaseTransport] = None, _clock: Callable[[], float] = time.time, _verify_node_attestation: Any = None, _verify_attestation: Optional[Callable[..., Any]] = None, _sleep: Callable[[float], None] = time.sleep) -> None:
         key = api_key if api_key is not None else os.getenv("LEBREL_API_KEY", "")
         if not isinstance(key, str) or not key.strip() or any(char in key for char in "\r\n"):
             raise ValueError("A Lebrel API key is required (argument or LEBREL_API_KEY)")
@@ -439,6 +448,13 @@ class Lebrel:
         self._verify_attestation = _verify_attestation or _attestation.verify_attestation
         self._sleep = _sleep
         self._attested: Dict[str, Tuple[_attestation.AttestedRouter, float]] = {}
+        # Lebrel's own node: its hardware attestation is verified before its key is trusted (node_attestation.py), and
+        # kept for a few minutes per key. On by default against Lebrel's production key; a client given another trust
+        # anchor (an isolated test) has no machine to ask unless it says so with ``attest_node=True``.
+        self._attest_node = (signing_public_key == PRODUCTION_SIGNING_KEY) if attest_node is None else bool(attest_node)
+        self._allowed_node_releases = None if allowed_node_releases is None else tuple(str(h) for h in allowed_node_releases)
+        self._verify_node_attestation = _verify_node_attestation or _node_attestation.verify_node_attestation
+        self._attested_nodes: Dict[str, Tuple[_node_attestation.AttestedNode, float]] = {}
         self.chat = _Chat(self)
 
     def _metadata(self) -> VerifiedConfig:
@@ -450,6 +466,56 @@ class Lebrel:
             return verify_metadata(raw, self._signer, self._clock())
         except httpx.HTTPError:
             raise TransportError("Could not retrieve the runtime encryption configuration") from None
+
+    def _node_config(self) -> VerifiedConfig:
+        """The node's key, trusted only once the machine that holds it has attested to it."""
+        verified = self._metadata()
+        if not self._attest_node:
+            return verified
+        # The key document and the attestation travel separately and each may be a few seconds old at the edge: when
+        # the node has just renewed its key they can name different keys for a moment. Ask again, briefly.
+        for attempt in range(4):
+            cached = self._attested_nodes.get(verified.key_id)
+            if cached and self._clock() - cached[1] < ATTESTATION_REUSE_SECONDS:
+                return verified
+            try:
+                self._attest(verified.key_id)
+                return verified
+            except _KeyMoved:
+                if attempt == 3:
+                    raise EncryptionError("The node's attestation names another key than its key document") from None
+                self._sleep(2.0 * (attempt + 1))
+                verified = self._metadata()
+        raise EncryptionError("The node's attestation could not be verified")
+
+    def _attest(self, key_id: str) -> _node_attestation.AttestedNode:
+        try:
+            with self._http.stream("GET", self._origin + "/.well-known/attestation", headers={"Accept": "application/json", "Accept-Encoding": "identity"}) as response:
+                if response.status_code != 200:
+                    raise EncryptionError("The node's attestation is unavailable")
+                raw = _bounded_raw(response, _node_attestation.MAX_DOCUMENT_BYTES)
+        except httpx.HTTPError:
+            raise TransportError("Could not retrieve the node's attestation") from None
+        try:
+            document = _json(raw)
+            if not isinstance(document, dict):
+                raise _attestation.AttestationError("not a document")
+            if document.get("encryption_key_id") != key_id and isinstance(document.get("encryption_key_id"), str):
+                raise _KeyMoved()
+            attested = self._verify_node_attestation(document, signing_key_id=hashlib.sha256(self._signer).hexdigest(), encryption_key_id=key_id,
+                                                     allow_unverified_chain=self._allow_unverified_chain, allowed_releases=self._allowed_node_releases)
+        except _attestation.AttestationError as error:
+            raise EncryptionError(f"The node's attestation was refused: {error}") from None
+        except ValueError:
+            raise EncryptionError("The node's attestation document is malformed") from None
+        if len(self._attested_nodes) > 8:
+            self._attested_nodes.clear()
+        self._attested_nodes[key_id] = (attested, self._clock())
+        return attested
+
+    def node_attestation(self) -> _node_attestation.AttestedNode:
+        """Asks the node for its attestation now and returns what it proves; raises EncryptionError when it is refused."""
+        return self._attest(self._metadata().key_id)
 
     def _attested_router(self, model: str) -> _attestation.AttestedRouter:
         """The route's router, attested for a fresh nonce of ours; reused for five minutes."""
@@ -545,7 +611,7 @@ class Lebrel:
             salt, plaintext = _salted_body(plaintext, int(self._clock()))
         if len(plaintext) + 20 > MAX_REQUEST_BYTES:
             raise ValueError("Completion request exceeds the encrypted request size limit")
-        verified = self._routed_config(model) if routed else self._metadata()
+        verified = self._routed_config(model) if routed else self._node_config()
         try:
             encrypted = verified.identity.encrypt_request_body(plaintext)
         except EHBPError:

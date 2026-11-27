@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "lebrel-encrypted"
-version = "0.5.10"
+version = "0.6.0"
 authors = [{ name = "Lebrel" }]
 description = "Encrypted, verifiable Python client for DeepSeek V4.1 Flash · Lebrel Uncensored"
 readme = "README.md"
@@ -28,6 +28,8 @@ classifiers = [
 ]
 dependencies = [
   "cryptography==46.0.7",
+  # Intel's signature chain over a machine's quote, verified in your process before a request is encrypted to it.
+  "dcap-qvl==0.7.1",
   "httpx==0.28.1",
   "pyhpke==0.6.3",
 ]
@@ -44,7 +46,7 @@ lebrel-encrypted = "lebrel_encrypted.cli:main"
 
 [project.optional-dependencies]
 test = ["pytest==8.4.2"]
-# Intel's signature chain over the router's quote, verified in your process (routed models).
+# Kept so that `lebrel-encrypted[attestation]` still installs: since 0.6.0 dcap-qvl is a dependency of the package itself.
 attestation = ["dcap-qvl==0.7.1"]
 
 [tool.hatch.build.targets.wheel]

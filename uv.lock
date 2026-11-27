@@ -434,10 +434,11 @@ wheels = [
 
 [[package]]
 name = "lebrel-encrypted"
-version = "0.5.10"
+version = "0.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
+    { name = "dcap-qvl" },
     { name = "httpx" },
     { name = "pyhpke" },
 ]
@@ -453,6 +454,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "cryptography", specifier = "==46.0.7" },
+    { name = "dcap-qvl", specifier = "==0.7.1" },
     { name = "dcap-qvl", marker = "extra == 'attestation'", specifier = "==0.7.1" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "pyhpke", specifier = "==0.6.3" },

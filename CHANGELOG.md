@@ -2,6 +2,25 @@
 
 All notable changes to `lebrel-encrypted`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.6.0 — 2026-11-27
+
+- **Lebrel's own models: the machine attests before anything is encrypted to it.** Until now the client trusted the
+  node's encryption key because Lebrel's signing key vouched for it, which is Lebrel's word. From this release the
+  client asks the node for its hardware attestation (`GET /.well-known/attestation`) and checks it in your process
+  before it encrypts: the Intel TDX quote binds the very key the request is about to be encrypted to; the event log
+  replays into the quote; the measured system, app and compose are ones this release pins; the release that runs
+  is the one that compose pins or one this release knows (`PINNED_NODE_RELEASES`: a node can take a release while
+  it runs, so the client checks which one runs); the graphics cards are in confidential mode; and Intel's signature
+  chain over the quote verifies with an up-to-date TCB. A refusal sends nothing. The result is kept five minutes
+  per key. `Lebrel.node_attestation()` returns what was proven. See `lebrel_encrypted/node_attestation.py`.
+- `dcap-qvl` is now a dependency of the package (it was the `attestation` extra): without Intel's chain a quote is
+  only bytes. `pip install -U lebrel-encrypted` brings it; the extra's name still installs.
+- A client given another trust anchor (`signing_public_key`, for isolated tests) does not ask for the node's
+  attestation unless told to (`attest_node=True`). `allowed_node_releases=None` leaves the running release
+  unchecked, reported as such.
+- When Lebrel's node takes a new release, earlier versions of this client refuse Lebrel's own models until they
+  are upgraded, as they already do for routed models at a router release.
+
 ## 0.5.10 — 2026-11-27
 
 - Pinned to router 1.4.6 as well: compose hash `2b0da2cf14f9c85e2dc3f2890c0e883fa1b4f54de9af96e6f2a4e66af9e53cd9`

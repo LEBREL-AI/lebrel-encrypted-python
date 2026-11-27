@@ -224,9 +224,9 @@ answer = client.chat.completions.create(
 )
 ```
 
-Intel's signature chain over the quote is checked with `dcap-qvl`: `pip install 'lebrel-encrypted[attestation]'`.
-Without it the client refuses routed models; `Lebrel(allow_unverified_chain=True)` proceeds on the
-binding checks alone, a weaker guarantee you should choose knowingly. The router's code, its
+Intel's signature chain over the quote is checked with `dcap-qvl`, which the package installs. If it cannot be
+loaded the client refuses; `Lebrel(allow_unverified_chain=True)` proceeds on the binding checks alone, a weaker
+guarantee you should choose knowingly. The router's code, its
 reproducible build and the ledger of what each version measures are public at
 https://github.com/LEBREL-AI/router.
 
@@ -255,6 +255,38 @@ The runtime signature authenticates Lebrel's encryption key. Hardware attestatio
 which proves that the operator cannot access the model process's memory, is the
 layer that arrives with the public launch. Until then, questions and answers are
 decrypted inside an inference runtime administered by Lebrel.
+
+## Lebrel's own models: the machine attests first
+
+Lebrel's own models run on a node inside an Intel TDX confidential VM, its graphics cards in confidential mode.
+The key a request is encrypted to is born in that machine. Lebrel signs the document that names the key, but a
+signature is Lebrel's word, so since 0.6.0 the client asks the machine itself before it encrypts anything:
+
+- the TDX quote binds the exact key the request is about to be encrypted to, the key answers are signed with and
+  the release that runs;
+- the event log replays into the quote, and the system, the app and the compose the machine measured are ones this
+  release pins;
+- the release that runs is the one that compose pins or one this release knows: a node can take a release while
+  it runs, from whoever holds its release key (Lebrel), so the client checks which one runs and refuses one it
+  does not know;
+- the graphics cards are in confidential mode with debugging closed;
+- Intel's signature chain over the quote verifies and the platform's TCB is up to date.
+
+A refusal sends nothing. `client.node_attestation()` returns what was proven, check by check:
+
+```python
+from lebrel_encrypted import Lebrel
+
+client = Lebrel()
+for check in client.node_attestation().checks:
+    print(check.ok, check.id, check.detail)
+```
+
+What this proves: the key your request is encrypted to is held by genuine Intel TDX hardware that was started with
+exactly that compose and runs exactly that release. What it does not prove: that the key answers are signed with
+exists nowhere else (it is handed to the machine sealed, and Lebrel keeps it), nor what a release does beyond its
+digest. The pinned values are in `lebrel_encrypted/node_attestation.py`; the same checks, in the browser, are at
+https://lebrel.ai/verify.
 
 ## Reused implementation and dependencies
 
