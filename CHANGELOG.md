@@ -2,6 +2,15 @@
 
 All notable changes to `lebrel-encrypted`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.6.2 — 2026-11-29
+
+- Knows the node's release of 29 November 2026 as well: `497a1a8dfe7ae07105fab141e709a9de39621904063cbde0abf6d0c9ba406e00`. In it the node's encrypted entrance keeps
+  a request that has to wait for its turn open until it is answered (a stream gets its headers at once and a comment
+  line while it waits, which every Server-Sent Events reader skips), so the API's edge no longer cuts it with HTTP
+  524, and the gateway serves those who pay first when the node is full. Release 0.6.1 and older refuse Lebrel's own
+  model once the node runs it: upgrade with `pip install -U lebrel-encrypted`. The release before it stays accepted.
+  Nothing else changed.
+
 ## 0.6.1 — 2026-11-29
 
 - Pinned to router 1.4.7 as well: compose hash `523515583ffa9a12ce566a442c932208ae14481d0a04f7cf69549abf5663e31f`

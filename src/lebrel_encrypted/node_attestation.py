@@ -80,6 +80,7 @@ PINNED_NODE_COMPOSES: Tuple[str, ...] = (
 # The node releases taken while running that this client knows (the release a compose pins needs no row here).
 PINNED_NODE_RELEASES: Tuple[str, ...] = (
     "54b3e95fb8b6348fe6b148ab665b301ea60f04d6766764dc4c21b322a98ff990",  # 27 November 2026: images at the encrypted entrance
+    "497a1a8dfe7ae07105fab141e709a9de39621904063cbde0abf6d0c9ba406e00",  # 29 November 2026: the entrance keeps an answer that waits open, the gateway serves those who pay first
 )
 
 
