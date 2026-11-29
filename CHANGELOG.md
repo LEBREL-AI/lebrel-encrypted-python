@@ -2,6 +2,15 @@
 
 All notable changes to `lebrel-encrypted`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.6.1 — 2026-11-29
+
+- Pinned to router 1.4.7 as well: compose hash `523515583ffa9a12ce566a442c932208ae14481d0a04f7cf69549abf5663e31f`
+  (the attested endpoint `attested.lebrel.ai`, rolled out on 29 November 2026, one instance at a time). Router 1.4.7
+  fetches the edition's encryption document once for all the requests that need it, keeps the key it verified while a
+  new document cannot be had for a few minutes, and no longer refuses a document because its own clock runs behind the
+  runtime's. Releases 0.6.0 and older refuse routed models once 1.4.7 serves: upgrade with
+  `pip install -U lebrel-encrypted`. The composes of 1.4.6 down to 1.3.7 stay accepted. Nothing else changed.
+
 ## 0.6.0 — 2026-11-27
 
 - **Lebrel's own models: the machine attests before anything is encrypted to it.** Until now the client trusted the

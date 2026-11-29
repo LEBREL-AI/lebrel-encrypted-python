@@ -73,7 +73,8 @@ PINNED_OS = {
 # The router composes this release knows: the rows of https://github.com/LEBREL-AI/router/blob/main/RELEASES.md
 # deployed under the pinned app when it was published (the attested endpoint attested.lebrel.ai).
 PINNED_COMPOSE_HASHES: Tuple[str, ...] = (
-    "2b0da2cf14f9c85e2dc3f2890c0e883fa1b4f54de9af96e6f2a4e66af9e53cd9",  # 1.4.6 (attested.lebrel.ai; rolled out on 27 November 2026, one instance at a time)
+    "523515583ffa9a12ce566a442c932208ae14481d0a04f7cf69549abf5663e31f",  # 1.4.7 (attested.lebrel.ai; rolled out on 29 November 2026, one instance at a time)
+    "2b0da2cf14f9c85e2dc3f2890c0e883fa1b4f54de9af96e6f2a4e66af9e53cd9",  # 1.4.6 (attested.lebrel.ai; 27 November 2026, from 14:35 UTC until 1.4.7 took over)
     "caf66b28767d9752de3c7eb2f0b37838d2d74e862f1a81bcffc65a49c0eda3be",  # 1.4.5 (attested.lebrel.ai; 27 November 2026, from 04:24 UTC until 1.4.6 took over)
     "66d8089dad6c287c02c493e29b454c8323a815550392a6ac03a56610f7682c44",  # 1.4.4 (attested.lebrel.ai; 27 November 2026, from 03:24 UTC until 1.4.5 took over)
     "199f416483325b5ee1b504edbe91b18d08caf8e4c1565f5009dee30e8b4e45ec",  # 1.4.3 (attested.lebrel.ai; 27 November 2026, from 02:26 UTC until 1.4.4 took over)
