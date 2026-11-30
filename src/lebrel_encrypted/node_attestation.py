@@ -81,8 +81,8 @@ PINNED_NODE_COMPOSES: Tuple[str, ...] = (
 PINNED_NODE_RELEASES: Tuple[str, ...] = (
     "54b3e95fb8b6348fe6b148ab665b301ea60f04d6766764dc4c21b322a98ff990",  # 27 November 2026: images at the encrypted entrance
     "497a1a8dfe7ae07105fab141e709a9de39621904063cbde0abf6d0c9ba406e00",  # 29 November 2026: the entrance keeps an answer that waits open, the gateway serves those who pay first
-    "be16bef0cf4411dc6f4660136129549e1adba6f8a788538a7e7a5a4f079cb261",  # 30 November 2026, first step: the node takes the hub's turns; the entrance counts what reaches it without the platform's mark
-    "f13c2fd472472592c2aa1f0c5ca9cb70aea52565fbb457648484aa0f0b9ee0e3",  # 30 November 2026, second step: the supervisor that takes releases without stopping anyone
+    "a71f06915c1edbd8510f6de8fc2cf1a96ecbb59e5551cd17cb5c9b29d42d585b",  # 30 November 2026, first step: the node takes the hub's turns; the entrance counts what reaches it without the platform's mark; the gateway that can order a full node by level
+    "8047dee132ad852bf66c6c5ea25d54c5077b0913bc1536beaebd0791acb6314b",  # 30 November 2026, second step: the supervisor that takes releases without stopping anyone; a full node orders requests and pictures by level
 )
 
 
