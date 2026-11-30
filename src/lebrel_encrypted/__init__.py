@@ -13,5 +13,5 @@ from .client import (
 )
 from .proof import Check, Manifest, Receipt
 
-__version__ = "0.6.2"
+__version__ = "0.6.3"
 __all__ = ["Lebrel", "MODEL_ID", "Completion", "CompletionStream", "Receipt", "Manifest", "Check", "LebrelError", "EncryptionError", "TransportError", "APIError", "StreamError"]
