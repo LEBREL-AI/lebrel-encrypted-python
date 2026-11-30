@@ -4,9 +4,9 @@ All notable changes to `lebrel-encrypted`. Versions follow [Semantic Versioning]
 
 ## 0.6.3 — 2026-11-30
 
-- Knows the node's next two releases as well: `a71f06915c1edbd8510f6de8fc2cf1a96ecbb59e5551cd17cb5c9b29d42d585b`
+- Knows the node's next two releases as well: `df4da59d446624d326fbd36d23e69d30a8ad99315a85835b24ead9776de995be`
   (the node takes the turns of Lebrel's hub, and its encrypted entrance counts what reaches it without Lebrel's
-  own edge) and `8047dee132ad852bf66c6c5ea25d54c5077b0913bc1536beaebd0791acb6314b` (its supervisor takes a release
+  own edge) and `e4c2974c0bf5393c6436d70417100e8d2121fe73a1d86aad5288a62da47b802a` (its supervisor takes a release
   without stopping anyone). Release 0.6.2 and older refuse Lebrel's own model once the node runs either: upgrade
   with `pip install -U lebrel-encrypted`. The releases before them stay accepted. Nothing else changed.
 
